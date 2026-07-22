@@ -71,3 +71,12 @@ class EstimateLine(Base):
     monthly_hours: Mapped[float] = mapped_column(Float)
 
     estimate: Mapped["Estimate"] = relationship(back_populates="lines")
+
+
+class TierPrice(Base):
+    """Sonya's monthly package price for a given retainer tier (hours band).
+    Used to price the proposal artifact. band is the hours band (e.g. 15)."""
+    __tablename__ = "tier_price"
+
+    band: Mapped[int] = mapped_column(Integer, primary_key=True)
+    price: Mapped[float] = mapped_column(Float, default=0.0)

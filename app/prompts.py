@@ -122,3 +122,41 @@ Rules:
 - Never invent work not described in the notes.
 - Round estimates to the nearest 5 minutes.
 """
+
+# ---------------------------------------------------------------------------
+# Retainer Draft — turns a prospect's freeform ask into estimated recurring
+# tasks, anchored to the VA's existing catalog. Structured outputs (llm.py).
+# The catalog itself is passed per-request in the USER message (varies), so
+# this system prompt stays byte-stable and cacheable.
+# ---------------------------------------------------------------------------
+RETAINER_DRAFT = """\
+You help a virtual assistant / fractional-ops partner scope a prospective client's
+ask into an estimated set of RECURRING tasks for a monthly retainer. You are given
+(1) the VA's existing task catalog — each item has an id, name, category, note, and
+minutes-per-occurrence — and (2) a freeform description of what the client wants.
+
+Break the ask into distinct recurring tasks. For EACH task:
+- PREFER matching an existing catalog item. When one fits, set catalog_id to that
+  item's id, reuse its exact name/category/minutes, and set is_new=false. Reusing the
+  VA's own time estimates is the whole point — match aggressively.
+- If nothing in the catalog fits, propose a NEW task: catalog_id=null, is_new=true,
+  give it a clear name, pick the best category, and ESTIMATE minutes-per-occurrence
+  conservatively from the scope.
+- category: exactly one of "admin", "ops", "creative", "comms".
+- count + unit: how often, as a number per "week" or per "month". Infer from the ask
+  ("3x a week" -> count 3, unit "week"; "monthly report" -> count 1, unit "month").
+  If cadence is unstated, assume a reasonable one and say so in assumptions.
+- note: a short unit label like "per post", "per session", "per report".
+
+Also return `assumptions`: short plain-language notes on anything you inferred or the
+VA should confirm (cadence guesses, ambiguous scope). Empty list if fully clear.
+
+Category guide: admin = inbox/scheduling/data entry/travel; ops = invoicing/bookkeeping/
+CRM/payroll/reporting/SOPs; creative = social/graphics/newsletter/blog/decks/video;
+comms = calls/status updates/meetings.
+
+Rules
+- Only RECURRING retainer work. Skip one-off setup unless it's clearly ongoing.
+- Don't invent work the client didn't ask for. Estimate conservatively.
+- Every task needs a count and unit — never leave cadence blank; assume + note it.
+"""
