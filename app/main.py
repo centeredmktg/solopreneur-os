@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 
 from . import estimator, llm, moxie
 from .db import Base, engine as db_engine, get_session
-from .models import CatalogItem, Estimate, EstimateLine
+from .models import CatalogItem, Estimate, EstimateLine, TierPrice
 
 APP_KEY = os.environ.get("APP_KEY", "")
 # Per-instance brand (build-once, brand-per-deploy). Defaults to the product name.
@@ -135,6 +135,19 @@ class ComputeIn(BaseModel):
 class EstimateIn(ComputeIn):
     client_name: str = "Untitled"
     notes: str = ""
+
+
+class DraftIn(BaseModel):
+    ask: str
+
+
+class TierPriceIn(BaseModel):
+    band: int
+    price: float
+
+
+class PricingIn(BaseModel):
+    prices: list[TierPriceIn] = []
 
 
 # ---- API ------------------------------------------------------------------
@@ -411,6 +424,67 @@ def est_delete(estimate_id: str, x_app_key: str | None = Header(default=None), d
         raise HTTPException(status_code=404, detail="Estimate not found.")
     db.delete(row); db.commit()
     return {"ok": True}
+
+
+@app.post("/api/estimator/draft")
+def est_draft(body: DraftIn, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    """LLM pixie dust: a freeform client ask -> estimated recurring tasks, anchored
+    to Sonya's catalog. Matched tasks reuse HER times (we override the LLM's echo
+    from the DB); novel tasks come back flagged is_new for opt-in add-to-catalog."""
+    _check_key(x_app_key)
+    if not body.ask.strip():
+        raise HTTPException(status_code=400, detail="Describe what the client wants first.")
+    items = db.query(CatalogItem).filter(CatalogItem.active.is_(True)).all()
+    catalog_min = [
+        {"id": r.id, "name": r.name, "category": r.category, "note": r.note, "minutes": r.minutes}
+        for r in items
+    ]
+    by_id = {r.id: r for r in items}
+    result = llm.draft_scope(body.ask, catalog_min)
+
+    tasks = []
+    for t in result.get("tasks", []):
+        cid = t.get("catalog_id")
+        item = by_id.get(cid) if cid else None
+        if item is not None:
+            # Trust the catalog, not the LLM's echo, for a matched item's specs.
+            tasks.append({
+                "catalog_id": item.id, "name": item.name, "category": item.category,
+                "minutes": item.minutes, "note": item.note,
+                "count": t.get("count", 1), "unit": t.get("unit", "week"), "is_new": False,
+            })
+        else:
+            tasks.append({
+                "catalog_id": None, "name": t.get("name", "New task"),
+                "category": t.get("category", "admin"), "minutes": int(t.get("minutes", 30)),
+                "note": t.get("note", ""), "count": t.get("count", 1),
+                "unit": t.get("unit", "week"), "is_new": True,
+            })
+    return {"tasks": tasks, "assumptions": result.get("assumptions", [])}
+
+
+@app.get("/api/estimator/pricing")
+def est_pricing(x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    prices = {p.band: p.price for p in db.query(TierPrice).all()}
+    return {"bands": estimator.TIER_BANDS, "prices": prices}
+
+
+@app.put("/api/estimator/pricing")
+def est_pricing_set(body: PricingIn, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    """Upsert tier prices. A price of 0 (or less) clears that band."""
+    _check_key(x_app_key)
+    for tp in body.prices:
+        row = db.get(TierPrice, tp.band)
+        if tp.price and tp.price > 0:
+            if row is None:
+                db.add(TierPrice(band=tp.band, price=tp.price))
+            else:
+                row.price = tp.price
+        elif row is not None:
+            db.delete(row)
+    db.commit()
+    return est_pricing(x_app_key=x_app_key, db=db)
 
 
 # ---- static UI (mounted last so /api/* wins) ------------------------------

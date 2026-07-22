@@ -142,3 +142,54 @@ def parse_time_entries(notes: str) -> list[dict]:
     )
     text = next((b.text for b in resp.content if b.type == "text"), "{}")
     return json.loads(text).get("entries", [])
+
+
+# Structured-output schema for the Retainer Draft. Each task either matches a
+# catalog item (catalog_id set) or is a new proposal (catalog_id null, is_new true).
+_DRAFT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "tasks": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "catalog_id": {"type": ["string", "null"]},
+                    "name": {"type": "string"},
+                    "category": {"type": "string", "enum": ["admin", "ops", "creative", "comms"]},
+                    "minutes": {"type": "integer"},
+                    "count": {"type": "number"},
+                    "unit": {"type": "string", "enum": ["week", "month"]},
+                    "is_new": {"type": "boolean"},
+                    "note": {"type": "string"},
+                },
+                "required": ["catalog_id", "name", "category", "minutes", "count", "unit", "is_new", "note"],
+                "additionalProperties": False,
+            },
+        },
+        "assumptions": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["tasks", "assumptions"],
+    "additionalProperties": False,
+}
+
+
+def draft_scope(ask: str, catalog: list[dict]) -> dict:
+    """Turn a prospect's freeform ask into estimated recurring tasks, anchored
+    to the VA's catalog. `catalog` is a list of {id,name,category,note,minutes}."""
+    user = "CATALOG:\n" + json.dumps(catalog) + "\n\nCLIENT ASK:\n" + ask
+    resp = _get_client().messages.create(
+        model=MODEL,
+        max_tokens=2500,
+        system=[
+            {
+                "type": "text",
+                "text": prompts.RETAINER_DRAFT,
+                "cache_control": {"type": "ephemeral"},
+            }
+        ],
+        messages=[{"role": "user", "content": user}],
+        output_config={"format": {"type": "json_schema", "schema": _DRAFT_SCHEMA}},
+    )
+    text = next((b.text for b in resp.content if b.type == "text"), "{}")
+    return json.loads(text)
