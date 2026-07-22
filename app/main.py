@@ -19,12 +19,15 @@ from dotenv import load_dotenv
 load_dotenv()  # local dev: read .env. No-op on Railway (real env vars set).
 
 import anthropic
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
-from . import llm, moxie
+from . import estimator, llm, moxie
+from .db import Base, engine as db_engine, get_session
+from .models import CatalogItem, Estimate, EstimateLine
 
 APP_KEY = os.environ.get("APP_KEY", "")
 # Per-instance brand (build-once, brand-per-deploy). Defaults to the product name.
@@ -40,6 +43,21 @@ def _wordmark(brand: str) -> str:
     return f"<em>{brand}</em>"
 
 app = FastAPI(title="Solopreneur OS")
+
+# Retainer Estimator is the one tool that owns data. Init is resilient: if the
+# DB is unreachable, the three AI tools still work — only the estimator degrades.
+ESTIMATOR_DB_OK = False
+
+
+@app.on_event("startup")
+def _init_estimator_db() -> None:
+    global ESTIMATOR_DB_OK
+    try:
+        Base.metadata.create_all(bind=db_engine)
+        estimator.seed_if_empty()
+        ESTIMATOR_DB_OK = True
+    except Exception as exc:  # noqa: BLE001 — never let a DB hiccup kill the app
+        print(f"[estimator] DB init failed, estimator disabled: {exc}")
 
 
 @app.exception_handler(anthropic.APIStatusError)
@@ -94,6 +112,31 @@ class TimeCommitIn(BaseModel):
     entries: list[TimeEntry]
 
 
+# --- Retainer Estimator request models ---
+class CatalogItemIn(BaseModel):
+    name: str = "New task"
+    category: str = "admin"
+    minutes: int = 30
+    unit: str = "week"
+    note: str = ""
+
+
+class EstLineIn(BaseModel):
+    item_id: str
+    count: float = 0
+    unit: str = "week"
+
+
+class ComputeIn(BaseModel):
+    lines: list[EstLineIn] = []
+    buffer_pct: float = 20
+
+
+class EstimateIn(ComputeIn):
+    client_name: str = "Untitled"
+    notes: str = ""
+
+
 # ---- API ------------------------------------------------------------------
 @app.get("/api/health")
 def health() -> dict:
@@ -101,6 +144,7 @@ def health() -> dict:
         "ok": True,
         "model": llm.MODEL,
         "moxie_configured": moxie.configured(),
+        "estimator_db": ESTIMATOR_DB_OK,
         "key_required": bool(APP_KEY),
     }
 
@@ -219,6 +263,154 @@ def moxie_time_commit(body: TimeCommitIn, x_app_key: str | None = Header(default
         )
         results.append({"entry": e.description, "project": e.project_name, "moxie": res})
     return {"pushed": len(results), "results": results}
+
+
+# ---- Retainer Estimator ---------------------------------------------------
+# The one tool that owns data. Catalog = Sonya's editable service->time library;
+# estimates = saved client scopes with immutable snapshots. All hour math is done
+# by estimator.compute (single source of truth) — never re-derived client-side.
+def _item_dict(row: CatalogItem) -> dict:
+    return {
+        "id": row.id, "name": row.name, "category": row.category,
+        "minutes": row.minutes, "unit": row.unit, "note": row.note,
+        "active": row.active, "sort": row.sort,
+    }
+
+
+def _estimate_dict(row: Estimate) -> dict:
+    return {
+        "id": row.id, "client_name": row.client_name, "buffer_pct": row.buffer_pct,
+        "base_hours": row.base_hours, "buffer_hours": row.buffer_hours,
+        "total_hours": row.total_hours, "recommended_tier": row.recommended_tier,
+        "notes": row.notes,
+        "created_at": row.created_at.isoformat() if row.created_at else None,
+        "lines": [
+            {
+                "item_name": l.item_name, "category": l.category, "minutes": l.minutes,
+                "count": l.count, "unit": l.unit, "monthly_hours": l.monthly_hours,
+            }
+            for l in row.lines
+        ],
+    }
+
+
+def _catalog_map(db: Session) -> dict:
+    return {
+        r.id: {"name": r.name, "category": r.category, "minutes": r.minutes,
+               "unit": r.unit, "note": r.note}
+        for r in db.query(CatalogItem).all()
+    }
+
+
+@app.get("/api/estimator/catalog")
+def est_catalog(x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    rows = (
+        db.query(CatalogItem)
+        .filter(CatalogItem.active.is_(True))
+        .order_by(CatalogItem.sort, CatalogItem.name)
+        .all()
+    )
+    return {"items": [_item_dict(r) for r in rows]}
+
+
+@app.post("/api/estimator/catalog")
+def est_catalog_add(body: CatalogItemIn, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    row = CatalogItem(sort=db.query(CatalogItem).count() + 1, active=True, **body.model_dump())
+    db.add(row); db.commit(); db.refresh(row)
+    return _item_dict(row)
+
+
+@app.patch("/api/estimator/catalog/{item_id}")
+def est_catalog_edit(item_id: str, body: CatalogItemIn, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    row = db.get(CatalogItem, item_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Catalog item not found.")
+    for field, value in body.model_dump().items():
+        setattr(row, field, value)
+    db.commit(); db.refresh(row)
+    return _item_dict(row)
+
+
+@app.delete("/api/estimator/catalog/{item_id}")
+def est_catalog_delete(item_id: str, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    row = db.get(CatalogItem, item_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Catalog item not found.")
+    db.delete(row); db.commit()
+    return {"ok": True}
+
+
+@app.post("/api/estimator/catalog/reset")
+def est_catalog_reset(x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    estimator.reset_to_defaults()
+    return est_catalog(x_app_key=x_app_key, db=db)
+
+
+@app.post("/api/estimator/compute")
+def est_compute(body: ComputeIn, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    catalog = _catalog_map(db)
+    lines = [estimator.LineInput(l.item_id, l.count, l.unit) for l in body.lines]
+    return estimator.compute(catalog, lines, body.buffer_pct)
+
+
+@app.get("/api/estimator/estimates")
+def est_list(x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    rows = db.query(Estimate).order_by(Estimate.created_at.desc()).all()
+    return {"estimates": [_estimate_dict(r) for r in rows]}
+
+
+@app.get("/api/estimator/estimates/{estimate_id}")
+def est_get(estimate_id: str, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    row = db.get(Estimate, estimate_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Estimate not found.")
+    return _estimate_dict(row)
+
+
+@app.post("/api/estimator/estimates")
+def est_save(body: EstimateIn, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    catalog = _catalog_map(db)
+    lines = [estimator.LineInput(l.item_id, l.count, l.unit) for l in body.lines]
+    result = estimator.compute(catalog, lines, body.buffer_pct)
+
+    est = Estimate(
+        client_name=body.client_name or "Untitled",
+        buffer_pct=body.buffer_pct,
+        base_hours=result["base_hours"],
+        buffer_hours=result["buffer_hours"],
+        total_hours=result["total_hours"],
+        recommended_tier=result["recommended_tier"],
+        notes=body.notes,
+    )
+    for d in result["lines"]:
+        est.lines.append(
+            EstimateLine(
+                item_name=d["name"], category=d["category"],
+                minutes=catalog[d["item_id"]]["minutes"],
+                count=d["count"], unit=d["unit"], monthly_hours=d["monthly_hours"],
+            )
+        )
+    db.add(est); db.commit(); db.refresh(est)
+    return _estimate_dict(est)
+
+
+@app.delete("/api/estimator/estimates/{estimate_id}")
+def est_delete(estimate_id: str, x_app_key: str | None = Header(default=None), db: Session = Depends(get_session)) -> dict:
+    _check_key(x_app_key)
+    row = db.get(Estimate, estimate_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Estimate not found.")
+    db.delete(row); db.commit()
+    return {"ok": True}
 
 
 # ---- static UI (mounted last so /api/* wins) ------------------------------
