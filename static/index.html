@@ -14,6 +14,8 @@
   --accent:#e79bef; --accent-deep:#d981e4; --accent-tint:#f6e4f9;
   --now:#e9728f; --now-tint:#fbe6ec; --next:#e0a64e; --next-tint:#fbf0db;
   --later:#6aa98f; --later-tint:#e4f1ea;
+  --admin:#6a8fd8; --ops:#e0a64e; --creative:#cf6ac9; --comms:#6aa98f;
+  --creative-tint:#f6e4f9;
   --r-pill:999px; --r-lg:26px; --r-md:18px; --r-sm:12px;
   --shadow-soft:0 18px 50px -24px rgba(25,23,54,.28);
   --serif:"Fraunces",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif;
@@ -91,6 +93,82 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 
 footer{padding:28px 0 50px;text-align:center;color:var(--slate-soft);font-size:.84rem}
 footer em{font-family:var(--serif);font-style:italic}
 .copy{cursor:pointer}
+
+/* ---------- Retainer Estimator (scoped, est- prefixed) ---------- */
+.mode-toggle{display:flex;gap:6px;background:var(--surface-soft);padding:5px;border-radius:var(--r-pill)}
+.mode-toggle button{font-family:var(--sans);font-size:.85rem;font-weight:500;color:var(--slate);border:none;background:transparent;padding:8px 18px;border-radius:var(--r-pill);cursor:pointer;transition:.2s}
+.mode-toggle button.on{background:#fff;color:var(--ink);box-shadow:0 6px 16px -8px rgba(25,23,54,.3)}
+.tool-head.flex{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.est-cat{margin-bottom:20px}
+.est-cat-title{display:flex;align-items:center;gap:9px;font-size:.74rem;letter-spacing:.13em;text-transform:uppercase;color:var(--slate-soft);font-weight:600;margin-bottom:11px}
+.cdot{width:10px;height:10px;border-radius:50%}
+.cdot.admin{background:var(--admin)}.cdot.ops{background:var(--ops)}.cdot.creative{background:var(--creative)}.cdot.comms{background:var(--comms)}
+.est-row{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:var(--r-sm);background:#fff;border:1px solid #ececf7;margin-bottom:7px;transition:.16s}
+.est-row:hover{border-color:#ddd9ef}
+.est-row.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+.est-chk{width:20px;height:20px;flex:0 0 20px;border-radius:6px;border:1.5px solid #cfcce4;background:#fff;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.est-row.on .est-chk{background:var(--accent);border-color:var(--accent)}
+.est-chk svg{width:12px;height:12px;opacity:0;transition:.15s}.est-row.on .est-chk svg{opacity:1}
+.est-name{flex:1;min-width:0;cursor:pointer}
+.est-name b{display:block;font-size:.9rem;color:var(--ink);font-weight:500}
+.est-name span{font-size:.77rem;color:var(--slate-soft)}
+.est-freq{display:flex;align-items:center;gap:6px;opacity:.4;pointer-events:none;transition:.2s}
+.est-row.on .est-freq{opacity:1;pointer-events:auto}
+.est-freq input{width:50px;text-align:center;font-family:var(--sans);font-size:.9rem;color:var(--ink);border:1px solid #e2e1f0;border-radius:9px;padding:6px 4px;background:#fff;margin:0}
+.est-freq select{font-family:var(--sans);font-size:.8rem;color:var(--slate);border:1px solid #e2e1f0;border-radius:9px;padding:6px 6px;background:#fff;cursor:pointer}
+.buffer{margin-top:8px;padding:16px 18px;background:#fff;border:1px solid #ececf7;border-radius:var(--r-md)}
+.buffer .lab{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.buffer .lab b{font-size:.88rem;color:var(--ink);font-weight:500}
+.buffer .lab .pct{font-family:var(--serif);font-size:1.15rem;color:var(--accent-deep)}
+.buffer p{font-size:.77rem;color:var(--slate-soft);margin-bottom:11px}
+.buffer input[type=range]{width:100%;accent-color:var(--accent-deep);cursor:pointer}
+.readout .big{text-align:center;padding:10px 0 4px}
+.readout .big .n{font-family:var(--serif);font-size:4.4rem;line-height:1;color:var(--ink)}
+.readout .big .u{font-size:.92rem;color:var(--slate-soft);letter-spacing:.04em}
+.tierline{text-align:center;margin:6px 0 20px}
+.tierline .pill{display:inline-block;font-size:.9rem;color:var(--ink);background:var(--accent-tint);border:1px solid var(--accent);padding:8px 18px;border-radius:var(--r-pill)}
+.tierline .pill b{color:var(--accent-deep)}
+.split{display:flex;height:13px;border-radius:var(--r-pill);overflow:hidden;background:#eee;margin-bottom:6px}
+.split i{display:block;height:100%}
+.split i.admin{background:var(--admin)}.split i.ops{background:var(--ops)}.split i.creative{background:var(--creative)}.split i.comms{background:var(--comms)}.split i.buf{background:#cfcce4}
+.est-legend{display:flex;flex-wrap:wrap;gap:10px 15px;margin:11px 0 18px;font-size:.77rem;color:var(--slate)}
+.est-legend span{display:flex;align-items:center;gap:6px}
+.est-legend .sw{width:9px;height:9px;border-radius:2px}
+.brk{border-top:1px solid var(--surface-soft);padding-top:14px}
+.brk h4{font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;color:var(--slate-soft);margin-bottom:9px}
+.brk .bline{display:flex;justify-content:space-between;font-size:.87rem;padding:5px 0;color:var(--slate)}
+.brk .bline b{color:var(--ink);font-weight:500}
+.brk .bline.tot{border-top:1px dashed #ddd9ef;margin-top:6px;padding-top:9px;font-size:.94rem}
+.brk .bline.tot b{font-family:var(--serif);font-size:1.05rem}
+.savebar{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.savebar input{flex:1;min-width:150px;margin:0;padding:11px 15px;border-radius:var(--r-pill)}
+.est-actions{margin-top:10px;display:flex;gap:9px;flex-wrap:wrap}
+.est-empty{text-align:center;color:var(--slate-soft);padding:56px 20px;font-size:.94rem}
+.est-empty em{font-family:var(--serif);font-style:italic;display:block;font-size:1.15rem;color:var(--ink);margin-bottom:8px}
+.btable{width:100%;border-collapse:separate;border-spacing:0 7px}
+.btable th{text-align:left;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--slate-soft);padding:0 12px 4px;font-weight:600}
+.btable td{background:#fff;border-top:1px solid #ececf7;border-bottom:1px solid #ececf7;padding:7px 12px;vertical-align:middle}
+.btable td:first-child{border-left:1px solid #ececf7;border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.btable td:last-child{border-right:1px solid #ececf7;border-radius:0 var(--r-sm) var(--r-sm) 0}
+.btable input,.btable select{font-family:var(--sans);font-size:.88rem;color:var(--ink);border:1px solid #e2e1f0;border-radius:9px;padding:8px 10px;background:#fff;width:100%;margin:0}
+.btable input.mins{width:66px;text-align:center}
+.btable .est-del{border:none;background:var(--creative-tint);color:var(--creative);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1rem;line-height:1}
+.btable .est-del:hover{background:var(--creative);color:#fff}
+.saved{margin:0 0 40px;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-soft);border:1px solid rgba(255,255,255,.8);padding:22px 32px}
+.saved h3{font-family:var(--serif);font-weight:400;color:var(--ink);font-size:1.25rem;margin-bottom:3px}
+.saved .ssub{font-size:.84rem;color:var(--slate-soft);margin-bottom:15px}
+.scope-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:11px}
+.scope{border:1px solid #ececf7;border-radius:var(--r-md);padding:13px 15px;background:var(--surface-soft);transition:.16s}
+.scope:hover{border-color:var(--accent);background:#fff}
+.scope .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.scope .cn{font-weight:500;color:var(--ink);font-size:.93rem}
+.scope .tier{font-family:var(--serif);color:var(--accent-deep);font-size:1.05rem}
+.scope .meta{font-size:.77rem;color:var(--slate-soft);margin:4px 0 10px}
+.scope .sact{display:flex;gap:8px}
+.scope .sact button{font-family:var(--sans);font-size:.77rem;border:none;border-radius:var(--r-pill);padding:6px 12px;cursor:pointer;background:var(--accent-tint);color:var(--ink)}
+.scope .sact button:hover{background:var(--accent);color:#fff}
+.scope .sact button.del{background:transparent;color:var(--slate-soft)}
+.scope .sact button.del:hover{background:#f3d9f0;color:var(--creative)}
 </style>
 </head>
 <body>
@@ -101,6 +179,7 @@ footer em{font-family:var(--serif);font-style:italic}
       <a class="chip active" data-tab="priority">Priority Engine</a>
       <a class="chip" data-tab="report">Monthly Report</a>
       <a class="chip" data-tab="time">Time → Moxie</a>
+      <a class="chip" data-tab="estimate">Retainer Estimator</a>
       <a class="chip" id="settingsBtn">⚙</a>
     </nav>
   </header>
@@ -179,6 +258,51 @@ footer em{font-family:var(--serif);font-style:italic}
         <div class="out-actions" id="t_actions"><button class="btn ghost" id="t_push">Push to Moxie</button></div>
       </div>
     </div>
+  </section>
+
+  <!-- ESTIMATE -->
+  <section class="hero" data-pane="estimate" hidden>
+    <div class="eyebrow">Scope with confidence</div>
+    <h1>Know the hours<br>before you <em>quote</em> the retainer.</h1>
+    <p class="sub">Check off what a client is actually asking for, set how often, and get a real monthly-hours number — with your own safety margin built in — so you never undershoot the ask again.</p>
+  </section>
+  <section class="tool" data-pane="estimate" hidden>
+    <div class="tool-head flex">
+      <div><h2>Retainer Estimator</h2><p>Tasks in. Honest monthly hours out.</p></div>
+      <div class="mode-toggle">
+        <button id="estModeEst" class="on" data-mode="estimate">Estimate</button>
+        <button id="estModeBuild" data-mode="build">Build catalog</button>
+      </div>
+    </div>
+    <div class="grid" id="estEstimateView">
+      <div class="panel input">
+        <div id="estPicker"></div>
+        <div class="buffer">
+          <div class="lab"><b>Safety buffer</b><span class="pct" id="estBufPct">20%</span></div>
+          <p>Comms, revisions, context-switching — the invisible work that makes VAs undershoot. Added on top.</p>
+          <input id="estBuffer" type="range" min="0" max="40" step="5" value="20">
+        </div>
+      </div>
+      <div class="panel readout" id="estReadout"></div>
+    </div>
+    <div class="panel" id="estBuildView" hidden>
+      <div class="row" style="justify-content:space-between;margin-bottom:16px">
+        <p style="font-size:.88rem;color:var(--slate-soft);max-width:480px"><strong>Your task catalog.</strong> Change any time-per-task to match how long it really takes <em>you</em>, rename tasks, add your own, or delete what you don't offer. Saved to your engine.</p>
+        <div class="row">
+          <button class="btn ghost" id="estReset" type="button">Reset to defaults</button>
+          <button class="btn ghost" id="estAdd" type="button">+ Add task</button>
+        </div>
+      </div>
+      <table class="btable">
+        <thead><tr><th>Task</th><th>Category</th><th>Min each</th><th>Per…</th><th></th></tr></thead>
+        <tbody id="estBuildBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="saved" id="estSavedWrap" hidden>
+    <h3>Saved scopes</h3>
+    <div class="ssub">Every scope you save lives here — reopen one to reload it, or delete it.</div>
+    <div class="scope-list" id="estScopeList"></div>
   </section>
 
   <footer>Built with <em>care</em> · Solopreneur OS</footer>
@@ -449,6 +573,251 @@ document.querySelectorAll(".copy").forEach(b=>{
 
 // Populate the client dropdown from live Moxie data on load (needs app key set).
 loadMoxie().then(fillClientDropdown);
+
+/* ============================================================
+   Retainer Estimator — self-contained. Reuses global toast()/appKey().
+   Catalog + saved scopes live server-side; all hour math is done by the
+   engine (/api/estimator/compute). Lazy-inits on first tab open.
+   ============================================================ */
+(function(){
+  const CATS = {admin:"Administrative", ops:"Business Operations", creative:"Creative + Design", comms:"Meetings + Comms"};
+  const fmtH = h => h>=10 ? Math.round(h) : (Math.round(h*10)/10);
+  const escE = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  let catalog = [], byId = {}, selection = {}, lastResult = null;
+  let clientNameVal = "", scopeCount = 0, inited = false, mode = "estimate";
+
+  async function estApi(path, opts={}){
+    const r = await fetch("/api/estimator"+path, {headers:{"Content-Type":"application/json","X-App-Key":appKey()}, ...opts});
+    if(r.status===401){ toast("App key required — click ⚙"); throw new Error("auth"); }
+    const data = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(data.detail || "Something went wrong");
+    return data;
+  }
+
+  const $ = id => document.getElementById(id);
+  const onEstimateTab = () => { const c=document.querySelector('.chip[data-tab="estimate"]'); return c && c.classList.contains("active"); };
+
+  function init(){
+    if(inited) return; inited = true;
+    wire();
+    estApi("/catalog").then(d=>{
+      catalog = d.items || []; byId = Object.fromEntries(catalog.map(i=>[i.id,i]));
+      renderPicker(); compute(); loadSaved();
+    }).catch(()=>{ if(!appKey()) renderEmpty("Enter your app key (click ⚙) to load your catalog."); });
+  }
+
+  function wire(){
+    $("estBuffer").addEventListener("input", ()=>{ $("estBufPct").textContent = $("estBuffer").value + "%"; compute(); });
+    $("estModeEst").addEventListener("click", ()=>setMode("estimate"));
+    $("estModeBuild").addEventListener("click", ()=>setMode("build"));
+    $("estAdd").addEventListener("click", addRow);
+    $("estReset").addEventListener("click", resetCatalog);
+
+    // picker delegation
+    $("estPicker").addEventListener("click", e=>{
+      const row = e.target.closest(".est-row"); if(!row) return;
+      if(e.target.closest(".est-chk") || e.target.closest(".est-name")) toggle(row.dataset.id);
+    });
+    $("estPicker").addEventListener("change", e=>{
+      const row = e.target.closest(".est-row"); if(!row) return;
+      if(e.target.dataset.field==="count") setCount(row.dataset.id, e.target.value);
+      if(e.target.dataset.field==="unit") setUnit(row.dataset.id, e.target.value);
+    });
+
+    // readout delegation (save / copy / clear + client name persistence)
+    $("estReadout").addEventListener("click", e=>{
+      const act = e.target.dataset.act;
+      if(act==="save") saveScope();
+      if(act==="copy") copyScope();
+      if(act==="clear") clearSel();
+    });
+    $("estReadout").addEventListener("input", e=>{ if(e.target.id==="estClientName") clientNameVal = e.target.value; });
+
+    // build delegation
+    $("estBuildBody").addEventListener("change", e=>{
+      const tr = e.target.closest("tr"); if(!tr) return;
+      const f = e.target.dataset.field; if(f) editItem(tr.dataset.id, f, e.target.value);
+    });
+    $("estBuildBody").addEventListener("click", e=>{
+      if(e.target.classList.contains("est-del")) delItem(e.target.closest("tr").dataset.id);
+    });
+
+    // saved scopes delegation
+    $("estScopeList").addEventListener("click", e=>{
+      const act = e.target.dataset.act; if(!act) return;
+      if(act==="reopen") reopenScope(e.target.dataset.id);
+      if(act==="del") deleteScope(e.target.dataset.id);
+    });
+  }
+
+  function setMode(m){
+    mode = m;
+    $("estEstimateView").hidden = m!=="estimate";
+    $("estBuildView").hidden = m!=="build";
+    $("estModeEst").classList.toggle("on", m==="estimate");
+    $("estModeBuild").classList.toggle("on", m==="build");
+    if(m==="estimate"){ renderPicker(); compute(); } else renderBuild();
+  }
+
+  function renderPicker(){
+    const host = $("estPicker"); host.innerHTML = "";
+    for(const key of Object.keys(CATS)){
+      const items = catalog.filter(i=>i.category===key); if(!items.length) continue;
+      const cat = document.createElement("div"); cat.className="est-cat";
+      cat.innerHTML = `<div class="est-cat-title"><span class="cdot ${key}"></span>${CATS[key]}</div>`;
+      for(const it of items){
+        const sel = selection[it.id] || {on:false, count:1, unit:it.unit};
+        const row = document.createElement("div");
+        row.className = "est-row" + (sel.on?" on":""); row.dataset.id = it.id;
+        row.innerHTML = `
+          <div class="est-chk"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3" stroke="#191736" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="est-name"><b>${escE(it.name)}</b><span>${it.minutes} min · ${escE(it.note)}</span></div>
+          <div class="est-freq">
+            <input type="number" min="0" step="1" data-field="count" value="${sel.count}">
+            <select data-field="unit"><option value="week"${sel.unit==="week"?" selected":""}>×/wk</option><option value="month"${sel.unit==="month"?" selected":""}>×/mo</option></select>
+          </div>`;
+        cat.appendChild(row);
+      }
+      host.appendChild(cat);
+    }
+  }
+  function toggle(id){ const it=byId[id]; const c=selection[id]||{on:false,count:1,unit:it.unit}; c.on=!c.on; selection[id]=c; renderPicker(); compute(); }
+  function setCount(id,v){ const it=byId[id]; const c=selection[id]||{on:true,count:1,unit:it.unit}; c.count=Math.max(0,parseFloat(v)||0); selection[id]=c; compute(); }
+  function setUnit(id,v){ const it=byId[id]; const c=selection[id]||{on:true,count:1,unit:it.unit}; c.unit=v; selection[id]=c; compute(); }
+
+  function selectedLines(){
+    return Object.entries(selection).filter(([id,s])=>s.on && s.count>0 && byId[id])
+      .map(([id,s])=>({item_id:id, count:s.count, unit:s.unit}));
+  }
+  let cT;
+  function compute(){ clearTimeout(cT); cT=setTimeout(runCompute, 220); }
+  async function runCompute(){
+    const lines = selectedLines(); const buffer_pct = parseInt($("estBuffer").value,10);
+    if(!lines.length){ lastResult=null; renderEmpty(); return; }
+    try{ lastResult = await estApi("/compute",{method:"POST",body:JSON.stringify({lines,buffer_pct})}); renderResult(lastResult); }
+    catch(e){ if(e.message!=="auth") renderEmpty(); }
+  }
+  function renderEmpty(msg){
+    $("estReadout").innerHTML = `<div class="est-empty"><em>Pick a few tasks to start.</em>${escE(msg||"Check what the client is asking for — the hours build here in real time.")}</div>`;
+  }
+  function renderResult(r){
+    const total = r.total_hours || 0.0001, seg = h => (h/total*100).toFixed(1), bc = r.by_category||{};
+    $("estReadout").innerHTML = `
+      <div class="big"><div class="n">${fmtH(r.total_hours)}</div><div class="u">hours / month</div></div>
+      <div class="tierline"><span class="pill">Quote a <b>${r.recommended_tier}-hour</b> retainer</span></div>
+      <div class="split">
+        ${bc.admin?`<i class="admin" style="width:${seg(bc.admin)}%"></i>`:""}
+        ${bc.ops?`<i class="ops" style="width:${seg(bc.ops)}%"></i>`:""}
+        ${bc.creative?`<i class="creative" style="width:${seg(bc.creative)}%"></i>`:""}
+        ${bc.comms?`<i class="comms" style="width:${seg(bc.comms)}%"></i>`:""}
+        <i class="buf" style="width:${seg(r.buffer_hours)}%"></i>
+      </div>
+      <div class="est-legend">
+        ${bc.admin?`<span><i class="sw" style="background:var(--admin)"></i>Admin ${fmtH(bc.admin)}h</span>`:""}
+        ${bc.ops?`<span><i class="sw" style="background:var(--ops)"></i>Ops ${fmtH(bc.ops)}h</span>`:""}
+        ${bc.creative?`<span><i class="sw" style="background:var(--creative)"></i>Creative ${fmtH(bc.creative)}h</span>`:""}
+        ${bc.comms?`<span><i class="sw" style="background:var(--comms)"></i>Comms ${fmtH(bc.comms)}h</span>`:""}
+        <span><i class="sw" style="background:#cfcce4"></i>Buffer ${fmtH(r.buffer_hours)}h</span>
+      </div>
+      <div class="brk">
+        <h4>The breakdown</h4>
+        ${r.lines.map(l=>`<div class="bline"><span>${escE(l.name)} <span style="color:var(--slate-soft)">· ${l.count}×/${l.unit}</span></span><b>${fmtH(l.monthly_hours)}h</b></div>`).join("")}
+        <div class="bline"><span>Working time</span><b>${fmtH(r.base_hours)}h</b></div>
+        <div class="bline"><span>Safety buffer (${r.buffer_pct}%)</span><b>${fmtH(r.buffer_hours)}h</b></div>
+        <div class="bline tot"><span>Recommend billing for</span><b>${r.recommended_tier}h / month</b></div>
+      </div>
+      <div class="savebar"><input id="estClientName" placeholder="Client name (to save this scope)" value="${escE(clientNameVal)}"><button class="btn ghost" data-act="save">Save scope</button></div>
+      <div class="est-actions"><button class="btn ghost" data-act="copy">Copy summary</button><button class="btn ghost" data-act="clear">Clear</button></div>`;
+  }
+  function clearSel(){ selection={}; renderPicker(); compute(); }
+
+  async function saveScope(){
+    if(!lastResult) return;
+    const name = (clientNameVal||"").trim() || "Untitled";
+    const lines = selectedLines(); const buffer_pct = parseInt($("estBuffer").value,10);
+    try{ await estApi("/estimates",{method:"POST",body:JSON.stringify({client_name:name,buffer_pct,lines})}); toast(`Saved "${name}" ✦`); loadSaved(); }
+    catch(e){ if(e.message!=="auth") toast(e.message); }
+  }
+  async function loadSaved(){
+    let scopes = [];
+    try{ scopes = (await estApi("/estimates")).estimates || []; }catch(e){ return; }
+    scopeCount = scopes.length;
+    $("estScopeList").innerHTML = scopes.map(s=>`
+      <div class="scope">
+        <div class="top"><span class="cn">${escE(s.client_name)}</span><span class="tier">${s.recommended_tier}h</span></div>
+        <div class="meta">${fmtH(s.total_hours)}h/mo · ${s.buffer_pct}% buffer · ${s.lines.length} tasks</div>
+        <div class="sact"><button data-act="reopen" data-id="${s.id}">Reopen</button><button class="del" data-act="del" data-id="${s.id}">Delete</button></div>
+      </div>`).join("");
+    updateSavedVisibility();
+  }
+  function updateSavedVisibility(){ $("estSavedWrap").hidden = !(onEstimateTab() && scopeCount>0); }
+
+  async function reopenScope(id){
+    try{
+      const s = await estApi("/estimates/"+id);
+      selection = {};
+      for(const l of s.lines){
+        const m = catalog.find(c=>c.name===l.item_name && c.category===l.category);
+        if(m) selection[m.id] = {on:true, count:l.count, unit:l.unit};
+      }
+      $("estBuffer").value = s.buffer_pct; $("estBufPct").textContent = s.buffer_pct+"%";
+      clientNameVal = s.client_name;
+      setMode("estimate"); await runCompute();
+      window.scrollTo({top:0,behavior:"smooth"}); toast(`Loaded "${s.client_name}"`);
+    }catch(e){ if(e.message!=="auth") toast(e.message); }
+  }
+  async function deleteScope(id){ try{ await estApi("/estimates/"+id,{method:"DELETE"}); loadSaved(); }catch(e){ if(e.message!=="auth") toast(e.message); } }
+
+  function copyScope(){
+    const r = lastResult; if(!r) return;
+    let t = `PROPOSED RETAINER — SCOPE OF WORK\n\n`;
+    r.lines.forEach(l=> t += `• ${l.name} — ${l.count}×/${l.unit}  (~${fmtH(l.monthly_hours)} hrs/mo)\n`);
+    t += `\nWorking time: ~${fmtH(r.base_hours)} hrs/mo`;
+    t += `\n+ ${r.buffer_pct}% for coordination & revisions: ~${fmtH(r.buffer_hours)} hrs/mo`;
+    t += `\n\nRecommended retainer: ${r.recommended_tier} hours / month\n`;
+    navigator.clipboard.writeText(t).then(()=>toast("Scope summary copied ✦"));
+  }
+
+  function renderBuild(){
+    $("estBuildBody").innerHTML = catalog.map(it=>`
+      <tr data-id="${it.id}">
+        <td><input data-field="name" value="${escE(it.name)}"></td>
+        <td><select data-field="category">${Object.keys(CATS).map(k=>`<option value="${k}"${it.category===k?" selected":""}>${CATS[k]}</option>`).join("")}</select></td>
+        <td><input class="mins" type="number" min="1" data-field="minutes" value="${it.minutes}"></td>
+        <td><select data-field="unit"><option value="week"${it.unit==="week"?" selected":""}>week</option><option value="month"${it.unit==="month"?" selected":""}>month</option></select></td>
+        <td><button class="est-del" title="Remove">×</button></td>
+      </tr>`).join("");
+  }
+  async function editItem(id, field, val){
+    const it = byId[id]; if(!it) return;
+    it[field] = field==="minutes" ? Math.max(1, parseInt(val,10)||1) : val;
+    try{ await estApi("/catalog/"+id,{method:"PATCH",body:JSON.stringify({name:it.name,category:it.category,minutes:it.minutes,unit:it.unit,note:it.note||""})}); }
+    catch(e){ if(e.message!=="auth") toast(e.message); }
+  }
+  async function addRow(){
+    try{
+      const c = await estApi("/catalog",{method:"POST",body:JSON.stringify({name:"New task",category:"admin",minutes:30,unit:"week",note:"per session"})});
+      catalog.push(c); byId[c.id]=c; renderBuild();
+    }catch(e){ if(e.message!=="auth") toast(e.message); }
+  }
+  async function delItem(id){
+    try{ await estApi("/catalog/"+id,{method:"DELETE"}); catalog=catalog.filter(i=>i.id!==id); delete byId[id]; delete selection[id]; renderBuild(); }
+    catch(e){ if(e.message!=="auth") toast(e.message); }
+  }
+  async function resetCatalog(){
+    try{ catalog=(await estApi("/catalog/reset",{method:"POST"})).items||[]; byId=Object.fromEntries(catalog.map(i=>[i.id,i])); selection={}; renderBuild(); toast("Catalog reset to defaults"); }
+    catch(e){ if(e.message!=="auth") toast(e.message); }
+  }
+
+  // Lazy-init + manage saved-scopes visibility on tab changes.
+  document.querySelectorAll(".chip[data-tab]").forEach(chip=>{
+    chip.addEventListener("click", ()=>{
+      if(chip.dataset.tab==="estimate"){ init(); updateSavedVisibility(); }
+      else $("estSavedWrap").hidden = true;
+    });
+  });
+})();
 </script>
 </body>
 </html>
