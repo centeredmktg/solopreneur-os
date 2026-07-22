@@ -21,6 +21,10 @@
   --serif:"Fraunces",Georgia,serif; --sans:"DM Sans",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* The `hidden` attribute must win over any class that sets `display` (author
+   rules otherwise beat the UA [hidden] rule — that left the proposal modal and
+   the estimate view visible when they should be hidden). */
+[hidden]{display:none !important}
 body{font-family:var(--sans);color:var(--slate);background:var(--bg);min-height:100vh;line-height:1.6;
   background-image:radial-gradient(1100px 700px at 12% -8%,#f0eafb 0,transparent 55%),
     radial-gradient(900px 650px at 105% 8%,#f7e7fa 0,transparent 50%),
